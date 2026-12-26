@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's doing what</title>
+<meta name="claude:search" content="Family schedule for a phone that shows what Dad, Mom and Baby are doing right now, until when and what comes next. Below, browse any weekday hour by hour, color coded by activity, and see who does drop-off, pickup, dinner, bedtime and kitchen. Three bold color fields, one per person. A family planner or daily routine board.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="Who's doing what">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17131a);--ink:light-dark(#1d1722,#f5f0f7);--mut:light-dark(#625a68,#b8aebe);--line:light-dark(#ddd6e0,#3d3542);--dad:#0b6b5d;--mom:#6a21cc;--baby:#ffc83d;--w:light-dark(#d9d5d9,#4b444a);--q:light-dark(#f1edf0,#2b2328);--babyT:light-dark(#fff0c4,#4d3c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;padding:12px max(16px,4vw)}
+h1{font-size:20px;line-height:1.2}#clock{font-weight:600}
+#now{display:grid}
+.p{padding:14px max(16px,4vw) 16px;color:#fff}.p.dad{background:var(--dad)}.p.mom{background:var(--mom)}.p.baby{background:var(--baby);color:#1d1722}
+.p div{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.p h2{font-size:clamp(27px,7.4vw,36px);line-height:1.08;margin:4px 0;text-wrap:balance}
+.p .nx{margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.off{padding:28px max(16px,4vw);background:var(--mom);color:#fff}.off h2{font-size:34px;line-height:1.05}.off h3{font-size:20px;margin:16px 0 6px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:0;max-width:440px}dd{margin:0;font-weight:700}
+section{padding:28px max(16px,4vw) 0;max-width:1000px;margin-inline:auto}section:last-of-type{padding-bottom:40px}
+section h2{font-size:26px;line-height:1.1;margin-bottom:12px}
+#days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+#days button{min-height:44px;padding:0;border:1.5px solid var(--ink);border-radius:22px;background:none;font-weight:600}
+#days [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.heads,#day{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));column-gap:4px}
+.heads{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 0;font-weight:700}
+#day{row-gap:4px;grid-auto-rows:minmax(44px,auto)}
+#day time{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;grid-column:1}
+#day time.on{color:var(--ink);font-weight:700}
+#day button{border:0;border-radius:6px;padding:6px 8px;text-align:left;font-size:14px;line-height:1.2;display:flex;flex-direction:column;justify-content:flex-start;overflow-wrap:break-word}
+#day b{display:block}
+.c-b{background:#f47230}.c-f{background:#ee7fac}.c-p{background:#f9c4d8}.c-x{background:#00b894}.c-k{background:#f2a600}.c-c{background:#257de0}.c-t{background:#6a4ce2}.c-N{background:light-dark(#a3123f,#ff9db7)}.c-w{background:var(--w)}.c-q,.c-r{background:var(--q);box-shadow:inset 0 0 0 1px var(--line)}
+#day button{color:#170d11}#day .c-c,#day .c-t{color:#fff}#day .c-N{color:light-dark(#fff,#24141b)}#day .c-w,#day .c-q,#day .c-r{color:var(--ink)}
+#key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}#key span{display:flex;align-items:center;gap:6px}#key i{width:14px;height:14px;border-radius:4px}
+.nowtag{display:none}#day .past{opacity:.5}
+#day button.on{position:relative;outline:4px solid var(--ink);outline-offset:0;box-shadow:0 4px 16px #0007;font-size:15px}
+#day .on .nowtag{display:block;align-self:stretch;margin:6px -8px -6px;margin-top:auto;padding:4px 8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
+#day time.on::before{content:"Now";display:block;width:max-content;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 6px;font-size:13px}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th,td{text-align:left;padding:9px 0 9px 5px;border-bottom:1px solid var(--line);font-weight:400}th:first-child{width:23%}thead th,td{font-weight:700}
+.D{color:light-dark(#0b6b5d,#5fd3c0)}.M{color:light-dark(#6a21cc,#c3a0fa)}.today{background:var(--babyT)}
+dialog{border:0;border-radius:14px;padding:20px;width:min(420px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+dialog h3{font-size:26px;line-height:1.1;margin:4px 0}dialog p{margin-bottom:8px}dialog button{min-height:44px;width:100%;margin-top:8px;border:0;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600}
+@media(min-width:760px){#now.three{grid-template-columns:repeat(3,minmax(0,1fr))}.p{padding-block:28px 32px;display:flex;flex-direction:column}.p .nx{margin-top:auto}.p h2{font-size:32px}.p .why{margin-bottom:16px}.heads,#day{grid-template-columns:64px repeat(3,minmax(0,1fr))}#day button,table{font-size:16px}}
+</style></head><body>
+<header><h1>Who's doing what</h1><span id="clock"></span></header>
+<main><div id="now"></div>
+<section><h2 id="dayh">Full day</h2>
+<div id="days" role="group" aria-label="Choose a day"></div>
+<div id="key"></div>
+<div class="heads"><span></span><span>Dad</span><span>Mom</span><span>Baby</span></div>
+<div id="day"></div>
+<p class="note">Tap a block for its exact times and what to do. Block heights are not to scale.</p></section>
+<section><h2>Who does what this week</h2><table><thead id="wh"></thead><tbody id="wb"></tbody></table>
+<p class="note">Mom exercises at 3:25 every day. Thursday dinner is out, until 7:00.</p></section></main>
+<dialog id="dlg" aria-labelledby="dt"><p id="dw"></p><h3 id="dt"></h3><p id="dn"></p><button type="button" id="shut">Close</button></dialog>
+<script>
+{
+// To change the schedule, edit K (what each activity says) and WEEK (when it happens). Each block runs until the next one starts; the day ends at 9:00 PM.
+// K: key:[activity, color code from C, what to do]. A day's `say` replaces the third part for that day.
+const K={
+ // Dad
+ dQuiet:['Quiet time','q','Baby is asleep until about 7:00.'],
+ email:['Email','w','Quiet work, no calls. Baby is still asleep.'],
+ dReady:['Get ready','r','Mom has Baby until 7:20.'],
+ bfast:['Breakfast with Baby','b','Take over from Mom at 7:20. Be in the car with Baby by 7:45.'],
+ drop:['Drop off Baby','b','Arrive by 8:00.'],
+ toOff:['Drive to the office','c','Work starts at 8:20.'],
+ toHome:['Drive home','c','You work from home today, from 8:20.'],
+ work:['Work from office','w','Leave on time at 3:40. Pickup is at 4:00.'],
+ wfh:['Work from home','w','Leave on time at 3:40. Pickup is at 4:00.'],
+ gym:['Gym','x','Go straight from work. The nanny brings Baby home today. Be back home by 5:10.'],
+ toPick:['Drive to pick up Baby','c','Be there by 4:00.'],
+ pick:['Bring Baby home','b','Mom is finishing exercise and is free at 4:15.'],
+ dCare:['Look after Baby','b','Mom takes over at 4:30.'],
+ dChores:['Chores','t','Mom has Baby until dinner at 5:30.'],
+ dBed:['Bath and bedtime','b','Mom cleans the kitchen. Baby asleep by about 8:00.'],
+ dClean:['Clean the kitchen','t','Mom does bath and bedtime. Use any time left for other chores.'],
+ // Mom
+ mQuiet:['Quiet time','q','Baby is asleep until about 7:00.'],
+ mCare1:['Look after Baby','b','Dad is getting ready and takes over at 7:20.'],
+ mBike:['Bike to the office','c','Dad has Baby and does drop-off.'],
+ mReady:['Get ready','r','Work starts at 8:00.'],
+ mWork:['Work','w','Leave on time at 3:00.'],
+ mHome:['Bike home','c','Exercise starts as soon as you get home.'],
+ ex:['Exercise','x','Stop by 4:00 to shower.'],
+ shower:['Cool down and shower','x','Be ready by 4:15. Dad is bringing Baby home.'],
+ mCare:['Look after Baby','b','Dad does chores until dinner at 5:30.'],
+ mBed:['Bath and bedtime','b','Dad cleans the kitchen. Baby asleep by about 8:00.'],
+ mClean:['Clean the kitchen','t','Dad does bath and bedtime. Use any time left for other chores.'],
+ // Both
+ free:['Free time','k',''],
+ eve:['Free time','k','Baby is asleep and you are both free.'],
+ dinner:['Family dinner','f','The chef made dinner.'],
+ play:['Family playtime','p','All together, right after dinner.'],
+ out:['Dinner out','f','Leave at 5:00 and be home by 7:00 for bedtime.'],
+ both:['Bath and bedtime together','b','No kitchen to clean tonight. Baby asleep by about 8:00.'],
+ // Baby
+ zz:['Asleep','q',''],
+ wM:['With Mom','b',''],wD:['With Dad','b',''],
+ rD:['In the car with Dad','c',''],hD:['In the car with Dad','c',''],hN:['In the car with the nanny','N','The nanny brings Baby home at 4:15.'],
+ ns:['Nanny share','w',''],
+ bDin:['Dinner with both','f',''],bPlay:['Playing with both','p',''],bOut:['Dinner out with both','f',''],bBed:['Bedtime with both','b','']
+};
+const DA='6:00 dQuiet,6:20 email,7:00 dReady,7:20 bfast,7:45 drop,8:00 ',MA='6:00 mQuiet,7:00 mCare1,7:20 mBike,7:45 mReady,8:00 mWork,15:00 mHome,15:25 ex,16:00 shower,16:15 ',BA='6:00 zz,7:00 wM,7:20 wD,7:45 rD,8:00 ns,16:00 ';
+const DO=DA+'toOff,8:20 work,15:40 ',DP='toPick,16:00 pick,16:15 ',FD='17:30 dinner,18:00 play,18:30 ',BD='17:30 bDin,18:00 bPlay,18:30 ';
+const nannyDay={work:'Leave on time at 3:40 and go straight to the gym.',shower:'Be ready by 4:15. The nanny is bringing Baby home.'};
+const undecided='Who makes this dinner is still to be decided.';
+const WEEK=[
+ {n:'Monday',home:'Nanny',from:'Office',gym:'3:40',din:'5:30',bed:'Dad',kit:'Mom',
+  dad:DO+'gym,17:10 dCare,'+FD+'dBed,20:00 eve',mom:MA+'mCare,17:10 free,'+FD+'mClean,19:30 free,20:00 eve',baby:BA+'hN,16:15 wM,17:10 wD,'+BD+'wD,20:00 zz',
+  say:{...nannyDay,dCare:'Take over from Mom. Dinner is at 5:30.',mCare:'The nanny arrives with Baby at 4:15. Dad is back from the gym at 5:10.',dinner:undecided}},
+ {n:'Tuesday',home:'Dad',from:'Office',gym:'–',din:'5:30',bed:'Mom',kit:'Dad',
+  dad:DO+DP+'dCare,16:30 dChores,'+FD+'dClean,19:30 free,20:00 eve',mom:MA+'free,16:30 mCare,'+FD+'mBed,20:00 eve',baby:BA+'hD,16:15 wD,16:30 wM,'+BD+'wM,20:00 zz',say:{}},
+ {n:'Wednesday',home:'Dad',from:'Home',gym:'4:15',din:'5:45',bed:'Dad',kit:'Mom',
+  dad:DA+'toHome,8:20 wfh,15:40 '+DP+'gym,17:45 dinner,18:15 play,18:45 dBed,20:00 eve',mom:MA+'mCare,17:45 dinner,18:15 play,18:45 mClean,19:45 free,20:00 eve',baby:BA+'hD,16:15 wM,17:45 bDin,18:15 bPlay,18:45 wD,20:00 zz',
+  say:{pick:'Hand Baby to Mom at 4:15, then go to the gym.',gym:'Mom has Baby. Be back home by 5:45 for dinner.',mCare:'Take over from Dad at 4:15. Dad is back from the gym at 5:45.',dinner:'Use the dinner the chef made on Tuesday.'}},
+ {n:'Thursday',home:'Dad',from:'Office',gym:'–',din:'Out 5:00',bed:'Both',kit:'–',
+  dad:DO+DP+'dCare,16:30 free,17:00 out,19:00 both,20:00 eve',mom:MA+'free,16:30 mCare,17:00 out,19:00 both,20:00 eve',baby:BA+'hD,16:15 wD,16:30 wM,17:00 bOut,19:00 bBed,20:00 zz',
+  say:{mCare:'Leave together for dinner at 5:00.'}},
+ {n:'Friday',home:'Nanny',from:'Office',gym:'3:40',din:'5:30',bed:'Mom',kit:'Dad',
+  dad:DO+'gym,17:10 dCare,'+FD+'dClean,19:30 free,20:00 eve',mom:MA+'mCare,17:10 free,'+FD+'mBed,20:00 eve',baby:BA+'hN,16:15 wM,17:10 wD,'+BD+'wM,20:00 zz',
+  say:{...nannyDay,dCare:'Take over from Mom. Dinner is at 5:30.',mCare:'The nanny arrives with Baby at 4:15. Dad is back from the gym at 5:10.',dinner:undecided}}
+];
+const C={b:'Baby care',f:'Dinner',p:'Play',w:'Work or nanny share',c:'Travel',N:'Nanny drives Baby',x:'Exercise',t:'Chores',k:'Free time',q:'Quiet, asleep or getting ready'};
+const START=360,END=1260,WHO={dad:'Dad',mom:'Mom',baby:'Baby'},P=Object.keys(WHO),$=i=>document.getElementById(i);
+for(const d of WEEK)for(const p of P)d[p]=d[p].split(',').map(x=>{const[t,k]=x.split(' '),[h,m]=t.split(':');return{s:h*60+ +m,k,l:K[k][0],c:K[k][1],why:d.say[k]??K[k][2]}}).map((b,i,a)=>({...b,e:a[i+1]?.s??END}));
+const tm=t=>((t/60|0)+11)%12+1+':'+String(t%60).padStart(2,'0'),ap=t=>tm(t)+(t<720?' AM':' PM');
+const dur=n=>[n>=60?(n/60|0)+' h':'',n%60?n%60+' min':''].filter(Boolean).join(' '),left=n=>dur(n)+' left';
+let pick=null,shown=-1; // pick: day chosen by hand; null follows today
+const state=()=>{const n=new Date(),w=n.getDay()-1,t=n.getHours()*60+n.getMinutes(),wd=w>=0&&w<5;
+ return{n,t,w,live:wd&&t>=START&&t<END,next:wd&&t<END?w:w>=0&&w<4?w+1:0}};
+const card=(p,d,t)=>{const i=d[p].findIndex(b=>t<b.e),b=d[p][i],x=d[p][i+1];
+ return`<article class="p ${p}"><div><span>${WHO[p]}</span><span>Until ${tm(b.e)}, ${left(b.e-t)}</span></div><h2>${b.l}</h2>${b.why?`<p class="why">${b.why}</p>`:''}<p class="nx">${x?`Next at ${tm(x.s)}: <b>${x.l}</b>`:'Nothing else today'}</p></article>`};
+const row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
+function tick(){
+ const {n,t,w,live,next}=state(),d=WEEK[next];
+ $('clock').textContent=n.toLocaleDateString('en-US',{weekday:'long'})+', '+ap(t);
+ $('now').className=live?'three':'';
+ $('now').innerHTML=live?P.map(p=>card(p,WEEK[w],t)).join(''):`<div class="off"><h2>Nothing planned right now</h2><h3>Next is ${d.n}, from 6:00 AM</h3><dl>${row('Drop-off, 8:00','Dad')+row('Brings Baby home',d.home)+row('Dad works from',d.from)+row('Dad\'s gym',d.gym)+row('Dinner',d.din)+row('Bedtime',d.bed)+row('Kitchen',d.kit)}</dl></div>`;
+ const s=pick??next;if(s!=shown)drawDay(s);
+ const on=live&&s==w;
+ for(const e of $('day').children){const c=on&&t>=e.dataset.s&&t<e.dataset.e;e.classList.toggle('on',c);e.classList.toggle('past',on&&t>=e.dataset.e);if(e.tagName=='BUTTON')c?e.setAttribute('aria-current','time'):e.removeAttribute('aria-current')}
+ document.querySelectorAll('[data-w]').forEach(e=>e.classList.toggle('today',e.dataset.w==w));
+}
+function drawDay(s){
+ shown=s;const d=WEEK[s],cuts=[...new Set([...Array(15).keys()].map(h=>START+h*60).concat(P.flatMap(p=>d[p].map(b=>b.s))))].sort((a,b)=>a-b),at=t=>t==END?cuts.length+1:cuts.indexOf(t)+1;
+ $('dayh').textContent=d.n+', hour by hour';
+ $('days').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==s));
+ $('day').innerHTML=cuts.map((t,i)=>`<time data-s="${t}" data-e="${cuts[i+1]??END}" style="grid-row:${i+1}">${tm(t)}</time>`).join('')+P.map((p,c)=>d[p].map((b,i)=>`<button type="button" class="c-${b.c}" data-p="${p}" data-i="${i}" data-s="${b.s}" data-e="${b.e}" style="grid-column:${c+2};grid-row:${at(b.s)}/${at(b.e)}"><b>${b.l}</b>${b.c=='w'&&p!='baby'?dur(b.e-b.s):''}<span class="nowtag">Until ${tm(b.e)}</span></button>`).join('')).join('');
+}
+$('key').innerHTML=Object.entries(C).map(([c,l])=>`<span><i class="c-${c}"></i>${l}</span>`).join('');
+$('days').innerHTML=WEEK.map((d,i)=>`<button type="button" data-d="${i}" aria-label="${d.n}">${d.n.slice(0,3)}</button>`).join('');
+$('days').onclick=e=>{const k=e.target.dataset.d;if(k){pick=+k==state().next?null:+k;tick()}};
+$('day').onclick=e=>{const x=e.target.closest('button');if(!x)return;const b=WEEK[shown][x.dataset.p][x.dataset.i];
+ $('dw').textContent=`${WHO[x.dataset.p]}, ${ap(b.s)} to ${ap(b.e)}`;$('dt').textContent=b.l;$('dn').textContent=b.why;$('dlg').showModal()};
+$('dlg').onclick=e=>{if(e.target==$('dlg')||e.target.id=='shut')$('dlg').close()};
+$('wh').innerHTML='<tr><th></th>'+WEEK.map((d,i)=>`<th scope="col" data-w="${i}">${d.n.slice(0,3)}</th>`).join('')+'</tr>';
+$('wb').innerHTML=[['Drop-off',()=>'Dad'],['Ride home',d=>d.home],['Dad works',d=>d.from],['Dad\'s gym',d=>d.gym],['Dinner',d=>d.din],['Bedtime',d=>d.bed],['Kitchen',d=>d.kit]].map(([l,f])=>`<tr><th scope="row">${l}</th>${WEEK.map((d,i)=>`<td data-w="${i}" class="${{Dad:'D',Mom:'M'}[f(d)]||''}">${f(d)}</td>`).join('')}</tr>`).join('');
+tick();setInterval(tick,10000);document.addEventListener('visibilitychange',()=>document.hidden||tick());
+globalThis.WEEK=WEEK;
+}
+</script></body></html>
